@@ -1,0 +1,13 @@
+{
+  "name": "Gerador de Folha A4",
+  "short_name": "Folha A4",
+  "description": "Repita uma imagem na folha A4 com o tamanho que você quiser e baixe o PDF em alta resolução.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    { "src": "./logo.jpg", "sizes": "512x512", "type": "image/jpeg", "purpose": "any" }
+  ]
+}
