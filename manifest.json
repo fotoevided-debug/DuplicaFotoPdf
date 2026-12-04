@@ -1,0 +1,13 @@
+{
+  "name": "Gerador de Folha A4 com Adesivos",
+  "short_name": "Adesivos A4",
+  "description": "Gere PDFs A4 em alta resolução com vários adesivos da mesma imagem.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    { "src": "./logo.jpg", "sizes": "512x512", "type": "image/jpeg", "purpose": "any" }
+  ]
+}
