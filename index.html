@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>Gerador de Folha A4</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./logo.jpg">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--card2:#131c31;--line:#334155;--txt:#f1f5f9;--mut:#94a3b8;--acc:#f59e0b;--acc2:#ea7a00;--ok:#22c55e;--bad:#ef4444}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:640px;margin:0 auto;padding:18px 16px 150px}
+header{display:flex;gap:14px;align-items:flex-start}
+.logo{flex:none;width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#fbbf24,#ea7a00);display:grid;place-items:center;box-shadow:0 6px 18px rgba(245,158,11,.3)}
+.logo svg{width:28px;height:28px;stroke:#1e293b}
+h1{margin:0;font-size:22px;line-height:1.2;font-weight:800}
+.sub{margin:4px 0 0;color:var(--mut);font-size:14px}
+.badge{flex:none;align-self:flex-start;font-size:12px;font-weight:600;padding:7px 12px;border-radius:999px;border:1px solid;text-align:center;max-width:110px}
+.badge.ok{color:#fbbf24;border-color:#7a5a12;background:#3a2f12}
+.badge.warn{color:#fb923c;border-color:#8a4a12;background:#3b2412}
+.badge.err{color:#fca5a5;border-color:#7f1d1d;background:#3b1414}
+.top{display:flex;gap:10px;margin:18px 0}
+.btn{appearance:none;border:0;font:inherit;font-weight:700;border-radius:14px;padding:12px 14px;cursor:pointer;color:var(--txt);background:#2a3750;transition:transform .1s,opacity .2s}
+.btn:active{transform:scale(.97)}
+.btn.or{background:linear-gradient(135deg,#f59e0b,#e06e00);color:#1b1206}
+.btn.dl{flex:1.6;display:flex;gap:8px;align-items:center;justify-content:center;background:linear-gradient(135deg,#fbab0a,#e06e00);color:#1b1206;font-size:15px;box-shadow:0 8px 22px rgba(224,110,0,.3)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.sm{padding:9px 12px;font-size:13px;font-weight:600}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}
+.top .btn:not(.dl){flex:1}
+hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+h2{display:flex;align-items:center;gap:8px;margin:0 0 14px;font-size:15px;letter-spacing:.08em;text-transform:uppercase;font-weight:800}
+h2 svg{width:20px;height:20px;stroke:var(--acc)}
+.lbl{color:var(--mut);font-size:14px;margin:0 0 8px}
+.imgcard{display:flex;gap:14px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:14px}
+.thumb{flex:none;width:76px;height:76px;border-radius:12px;border:2px solid #b9791a;background:#243049 center/cover no-repeat;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.imgname{font-weight:700;font-size:16px;word-break:break-word}
+.imginfo{color:var(--mut);font-size:13px;margin:2px 0 8px}
+.imginfo.low{color:#fb923c}
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
+.pre{border:1px solid var(--line);background:var(--card2);color:var(--txt);border-radius:14px;padding:13px 4px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.pre.on{border-color:var(--acc);background:#3a2d1a;color:#fbbf24}
+.seg{display:flex;gap:8px;margin:0 0 16px}
+.seg label{flex:1;position:relative}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;text-align:center;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:10px 2px;font-size:12.5px;font-weight:600;cursor:pointer}
+.seg input:checked+span{border-color:var(--acc);background:#3a2d1a;color:#fbbf24}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 18px}
+.field.wide{grid-column:1/-1}
+.fl{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;color:var(--mut);font-size:14px}
+.fl .v{display:flex;align-items:center;gap:4px;color:var(--acc);font-family:ui-monospace,Menlo,monospace;font-weight:700}
+.fl input[type=number]{width:62px;background:var(--card2);border:1px solid var(--line);color:var(--acc);border-radius:8px;padding:4px 6px;font:inherit;text-align:right}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px;margin:0}
+input:disabled{opacity:.45}
+.opts{display:grid;gap:10px;margin-top:20px}
+.chk{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--txt)}
+.chk input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+.sum{margin-top:18px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--mut)}
+.sum b{color:var(--acc)}
+.msg{margin-top:10px;font-size:13px;color:#fca5a5}
+.msg.w{color:#fdba74}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.row .btn{flex:1;min-width:130px}
+.modal{position:fixed;inset:0;background:rgba(2,6,23,.8);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal[hidden]{display:none}
+.mbox{background:var(--card);border:1px solid var(--line);border-radius:20px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:20px}
+.mbox h3{margin:0 0 4px;font-size:19px}
+.mbox p.s{margin:0 0 16px;color:var(--mut);font-size:14px}
+.tip{display:flex;gap:12px;margin-bottom:14px}
+.tip .n{flex:none;width:28px;height:28px;border-radius:50%;background:#3a2d1a;color:#fbbf24;display:grid;place-items:center;font-weight:800;font-size:14px}
+.tip b{display:block;margin-bottom:2px}
+.tip span{color:var(--mut);font-size:14px;line-height:1.45}
+canvas#pv{display:block;margin:0 auto;border-radius:4px;box-shadow:0 8px 28px rgba(0,0,0,.5);max-width:100%}
+.cap{text-align:center;color:var(--mut);font-size:13px;margin:12px 0}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0b1222;border:1px solid var(--line);color:var(--txt);padding:12px 16px;border-radius:14px;font-size:14px;z-index:80;max-width:92vw;box-shadow:0 10px 30px rgba(0,0,0,.5);display:flex;gap:12px;align-items:center}
+.toast[hidden]{display:none}
+.toast button{background:var(--acc);color:#1b1206;border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer}
+.ver{text-align:center;color:#64748b;font-size:12px;margin-top:26px}
+.pvcard{margin:0 0 4px;background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:center}
+.pvcard canvas{display:block;margin:0 auto;border-radius:4px;box-shadow:0 6px 22px rgba(0,0,0,.5)}
+.pvnav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:12px;color:var(--mut);font-size:13px}
+.pvnav button{width:38px;height:34px;border-radius:10px;border:1px solid var(--line);background:#2a3750;color:var(--txt);font-size:15px;cursor:pointer}
+.pvnav button:disabled{opacity:.35}
+.pvlink{background:none;border:0;color:var(--acc);font:inherit;font-size:13px;font-weight:600;text-decoration:underline;cursor:pointer;margin-top:6px}
+#pvm{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;border:2px solid var(--acc);border-radius:6px;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.6);cursor:pointer}
+#pvm[hidden]{display:none}
+@media(max-width:420px){h1{font-size:20px}.badge{max-width:92px}.top{flex-wrap:wrap}.btn.dl{flex-basis:100%;order:-1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="9" rx="2"/><rect x="7" y="14" width="10" height="7" rx="1" fill="#fff3d6"/></svg></div>
+    <div style="flex:1;min-width:0">
+      <h1>Gerador de Folha A4</h1>
+      <p class="sub">Repita sua imagem na folha com o tamanho que quiser e baixe o PDF em alta resolução.</p>
+    </div>
+    <div class="badge ok" id="badge">Pronto para Impressão</div>
+  </header>
+
+  <div class="top">
+    <button class="btn" id="btnPrev">Visualização A4</button>
+    <button class="btn or" id="btnTips">Dicas de Impressão</button>
+    <button class="btn dl" id="btnDl"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg><span id="dlTxt">Baixar PDF</span></button>
+  </div>
+  <div class="msg" id="msg" hidden></div>
+  <div class="pvcard" id="pvcard">
+    <canvas id="pvi"></canvas>
+    <div class="pvnav"><button id="pvPrev" aria-label="Folha anterior">◀</button><span id="pvInfo"></span><button id="pvNext" aria-label="Próxima folha">▶</button></div>
+    <button class="pvlink" id="pvBig">Ampliar visualização</button>
+  </div>
+  <canvas id="pvm" hidden></canvas>
+
+  <hr>
+  <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Imagem e layout</h2>
+  <p class="lbl">Sua imagem:</p>
+  <div class="imgcard">
+    <div class="thumb" id="thumb"></div>
+    <div style="min-width:0">
+      <div class="imgname" id="imgName">Nenhuma imagem</div>
+      <div class="imginfo" id="imgInfo">Escolha uma imagem</div>
+      <button class="btn sm" id="btnImg" style="background:#2a3750">Escolher Imagem</button>
+      <input type="file" id="file" accept="image/*" hidden>
+    </div>
+  </div>
+
+  <hr>
+  <h2><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Ajustes finos</h2>
+
+  <div class="seg" id="segShape">
+    <label><input type="radio" name="shape" value="rect"><span>▬ Retângulo</span></label>
+    <label><input type="radio" name="shape" value="round"><span>▢ Bordas arred.</span></label>
+    <label><input type="radio" name="shape" value="circle"><span>⬤ Círculo/Oval</span></label>
+  </div>
+  <div class="seg" id="segOrient">
+    <label><input type="radio" name="orient" value="p"><span>Retrato (em pé)</span></label>
+    <label><input type="radio" name="orient" value="l"><span>Paisagem (deitada)</span></label>
+  </div>
+
+  <div class="grid" id="fields"></div>
+  <div class="opts">
+    <label class="chk"><input type="checkbox" id="lock"> Manter a proporção da imagem (largura e altura juntas)</label>
+    <div id="fitBox" hidden>
+      <p class="lbl" style="margin:6px 0">Ajuste da imagem no espaço:</p>
+      <div class="seg" id="segFit" style="margin:0">
+        <label><input type="radio" name="fit" value="cover"><span>Cortar</span></label>
+        <label><input type="radio" name="fit" value="stretch"><span>Esticar</span></label>
+        <label><input type="radio" name="fit" value="contain"><span>Caber inteira</span></label>
+      </div>
+    </div>
+  </div>
+
+  <div class="opts">
+    <label class="chk"><input type="checkbox" id="auto"> Centralizar automaticamente na folha</label>
+    <label class="chk"><input type="checkbox" id="marks"> Marcas de corte discretas nas bordas</label>
+    <label class="chk"><input type="checkbox" id="outline"> Contorno fino de corte em cada cópia</label>
+  </div>
+
+  <div class="sum" id="sum"></div>
+
+  <div class="row">
+    <button class="btn ghost" id="btnFill">Preencher a folha</button>
+    <button class="btn ghost" id="btnMax">Maximizar tamanho</button>
+    <button class="btn ghost" id="btnCenter">Centralizar</button>
+    <button class="btn ghost" id="btnReset">Resetar tudo</button>
+  </div>
+  <div class="ver">Gerador de Folha A4 · v3.1</div>
+</div>
+
+<div class="modal" id="mPrev" hidden>
+  <div class="mbox">
+    <h3>Visualização A4</h3>
+    <p class="s" id="pvSub"></p>
+    <canvas id="pv"></canvas>
+    <div class="cap" id="pvCap"></div>
+    <button class="btn or" style="width:100%" data-close>Fechar</button>
+  </div>
+</div>
+
+<div class="modal" id="mTips" hidden>
+  <div class="mbox">
+    <h3>Instruções para Impressão Perfeita</h3>
+    <p class="s">Siga estas dicas para garantir que suas imagens saiam no tamanho exato</p>
+    <div class="tip"><div class="n">1</div><div><b>Configuração de Escala (100%)</b><span>Ao abrir o PDF gerado no Adobe Acrobat, navegador ou leitor de PDF, certifique-se de configurar a escala de impressão para 100% ou Tamanho Real (Actual Size). Não utilize "Ajustar à página" (Fit to page), pois isso alterará o tamanho exato das imagens.</span></div></div>
+    <div class="tip"><div class="n">2</div><div><b>Papel Recomendado</b><span>Para adesivos ou fotos de alta qualidade, utilize Papel Fotográfico Adesivo Brilho ou Fosco A4 (inkjet ou laser conforme sua impressora). Caso prefira papel comum, você pode usar cola ou fita dupla face.</span></div></div>
+    <div class="tip"><div class="n">3</div><div><b>Qualidade de Impressão</b><span>Nas configurações da sua impressora, selecione a qualidade Alta / Foto e defina o tipo de papel como Papel Fotográfico ou Papel Especial para garantir cores vivas e nitidez máxima nos detalhes e nos textos.</span></div></div>
+    <div class="tip"><div class="n">4</div><div><b>Corte</b><span id="cutTip"></span></div></div>
+    <label class="chk" style="margin:6px 0 14px"><input type="checkbox" id="noTips"> Não mostrar automaticamente após baixar</label>
+    <button class="btn or" style="width:100%" data-close>Entendi</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="toastBtn" hidden>Atualizar</button></div>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'folhaA4.v3';
+  var DEFAULTS = { copies: 30, cols: 5, rows: 6, w: 35, h: 35, gh: 2, gv: 2, ml: 9.5, mt: 14,
+                   orient: 'p', shape: 'rect', r: 4, fit: 'cover', lock: true,
+                   auto: true, marks: true, outline: false };
+  var s = Object.assign({}, DEFAULTS);
+  var img = null, imgName = '', blobUrl = null;
+
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  try {
+    var saved = JSON.parse(lsGet(KEY) || 'null');
+    if (saved && typeof saved === 'object') {
+      Object.keys(DEFAULTS).forEach(function (k) { if (typeof saved[k] === typeof DEFAULTS[k]) s[k] = saved[k]; });
+    }
+  } catch (e) {}
+
+  var $ = function (id) { return document.getElementById(id); };
+  var r1 = function (v) { return Math.round(v * 10) / 10; };
+  var fmt = function (v) { return r1(v).toString().replace('.', ','); };
+  function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+
+  var FIELDS = [
+    { k: 'copies', l: 'Quantidade de cópias (total)', min: 1, max: 500, step: 1, u: '', wide: true },
+    { k: 'cols', l: 'Colunas', min: 1, max: 30, step: 1, u: '' },
+    { k: 'rows', l: 'Linhas', min: 1, max: 40, step: 1, u: '' },
+    { k: 'w', l: 'Largura', min: 5, max: 290, step: 0.5, u: 'mm' },
+    { k: 'h', l: 'Altura', min: 5, max: 290, step: 0.5, u: 'mm' },
+    { k: 'r', l: 'Arredondamento das bordas', min: 0, max: 60, step: 0.5, u: 'mm', wide: true },
+    { k: 'gh', l: 'Espaço H', min: 0, max: 30, step: 0.5, u: 'mm' },
+    { k: 'gv', l: 'Espaço V', min: 0, max: 30, step: 0.5, u: 'mm' },
+    { k: 'ml', l: 'Margem Esquerda', min: 0, max: 210, step: 0.5, u: 'mm' },
+    { k: 'mt', l: 'Margem Superior', min: 0, max: 297, step: 0.5, u: 'mm' }
+  ];
+  var fieldsEl = $('fields');
+  FIELDS.forEach(function (f) {
+    var div = document.createElement('div');
+    div.className = 'field' + (f.wide ? ' wide' : '');
+    div.id = 'f_' + f.k;
+    div.innerHTML = '<div class="fl"><span>' + f.l + '</span><span class="v">' +
+      '<input type="number" inputmode="decimal" step="' + f.step + '" min="' + f.min + '" max="' + f.max + '">' +
+      (f.u ? '<span>' + f.u + '</span>' : '') + '</span></div>' +
+      '<input type="range" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '">';
+    fieldsEl.appendChild(div);
+    f.box = div;
+    f.num = div.querySelector('input[type=number]');
+    f.rng = div.querySelector('input[type=range]');
+    f.num.addEventListener('input', function () { apply(f, f.num.value, false); });
+    f.num.addEventListener('change', function () { apply(f, f.num.value, true); });
+    f.rng.addEventListener('input', function () { apply(f, f.rng.value, true); });
+  });
+
+  function ratio() { return img ? img.naturalWidth / img.naturalHeight : null; }
+  function syncRatio(from) {
+    var q = ratio();
+    if (!s.lock || !q) return;
+    if (from === 'h') s.w = clamp(r1(s.h * q), 5, 290); else s.h = clamp(r1(s.w / q), 5, 290);
+  }
+
+  function apply(f, raw, force) {
+    var v = parseFloat(String(raw).replace(',', '.'));
+    if (isNaN(v)) { if (force) refresh(true); return; }
+    v = f.step === 1 ? Math.round(v) : r1(v);
+    if (!force && (v < f.min || v > f.max)) return;
+    v = clamp(v, f.min, f.max);
+    if ((f.k === 'ml' || f.k === 'mt') && s.auto) {
+      var g = geom(); s.ml = r1(Math.max(0, g.ml)); s.mt = r1(Math.max(0, g.mt)); s.auto = false;
+    }
+    s[f.k] = v;
+    if (f.k === 'w' || f.k === 'h') syncRatio(f.k);
+    refresh(force);
+  }
+
+  function perSheet() { return s.cols * s.rows; }
+  function sheetsN() { return Math.max(1, Math.ceil(s.copies / perSheet())); }
+  function dims() {
+    if (s.copies >= perSheet()) return { c: s.cols, r: s.rows };
+    return { c: Math.min(s.cols, s.copies), r: Math.ceil(s.copies / s.cols) };
+  }
+  var pvPage = 0;
+
+  function geom() {
+    var dm = dims();
+    var W = s.orient === 'p' ? 210 : 297, H = s.orient === 'p' ? 297 : 210;
+    var tw = dm.c * s.w + (dm.c - 1) * s.gh;
+    var th = dm.r * s.h + (dm.r - 1) * s.gv;
+    var ml = s.auto ? (W - tw) / 2 : s.ml;
+    var mt = s.auto ? (H - th) / 2 : s.mt;
+    return { W: W, H: H, tw: tw, th: th, ml: ml, mt: mt, mr: W - ml - tw, mb: H - mt - th };
+  }
+  function radius() { return s.shape === 'round' ? Math.min(s.r, s.w / 2, s.h / 2) : 0; }
+
+  // cabe na folha mantendo a proporção w:h atual
+  function scaleToFit() {
+    var g = geom(), m = 5, dm = dims();
+    var aw = g.W - 2 * m - (dm.c - 1) * s.gh, ah = g.H - 2 * m - (dm.r - 1) * s.gv;
+    var f = Math.min(aw / (dm.c * s.w), ah / (dm.r * s.h));
+    if (!(f > 0)) f = 0.1;
+    s.w = Math.max(5, Math.floor(s.w * f * 2) / 2);
+    s.h = Math.max(5, Math.floor(s.h * f * 2) / 2);
+    if (s.lock && ratio()) syncRatio('w');
+    s.auto = true;
+  }
+  function fillPage() {
+    var g = geom(), m = 5;
+    s.cols = clamp(Math.floor((g.W - 2 * m + s.gh) / (s.w + s.gh)), 1, 30);
+    s.rows = clamp(Math.floor((g.H - 2 * m + s.gv) / (s.h + s.gv)), 1, 40);
+    s.auto = true;
+  }
+  function isBad() { var g = geom(); return g.ml < -0.01 || g.mt < -0.01 || g.mr < -0.01 || g.mb < -0.01; }
+
+  function refresh(syncAll) {
+    var g = geom(), active = document.activeElement;
+    FIELDS.forEach(function (f) {
+      var val = f.k === 'ml' ? r1(g.ml) : f.k === 'mt' ? r1(g.mt) : s[f.k];
+      var max = f.k === 'ml' ? g.W : f.k === 'mt' ? g.H : f.k === 'r' ? r1(Math.min(s.w, s.h) / 2) : f.max;
+      f.rng.max = max; f.num.max = max;
+      if (syncAll || active !== f.num) f.num.value = val;
+      f.rng.value = clamp(val, f.min, max);
+      f.rng.disabled = (f.k === 'ml' || f.k === 'mt') && s.auto;
+      f.num.disabled = f.rng.disabled;
+    });
+    $('f_r').hidden = s.shape !== 'round';
+    $('fitBox').hidden = s.lock && !!ratio();
+    ['auto', 'marks', 'outline', 'lock'].forEach(function (k) { $(k).checked = s[k]; });
+    document.querySelector('input[name=shape][value=' + s.shape + ']').checked = true;
+    document.querySelector('input[name=orient][value=' + s.orient + ']').checked = true;
+    document.querySelector('input[name=fit][value=' + s.fit + ']').checked = true;
+
+    var total = s.copies, nS = sheetsN();
+    if (pvPage >= nS) pvPage = nS - 1;
+    $('dlTxt').textContent = 'Baixar PDF (' + total + (total === 1 ? ' cópia)' : ' cópias)');
+    $('sum').innerHTML = 'Totalizando <b>' + total + ' cópias</b> em <b>' + nS + ' folha' + (nS > 1 ? 's' : '') + ' A4</b> (' + perSheet() + ' por folha)<br>Cada cópia: ' + fmt(s.w) + ' × ' + fmt(s.h) + ' mm · Grade: ' +
+      fmt(g.tw) + ' × ' + fmt(g.th) + ' mm<br>Margens: Esq ' + fmt(g.ml) + ' · Dir ' + fmt(g.mr) +
+      ' · Sup ' + fmt(g.mt) + ' · Inf ' + fmt(g.mb) + ' mm';
+
+    var eps = 0.01, bad = isBad(), minM = Math.min(g.ml, g.mt, g.mr, g.mb);
+    var b = $('badge'), m = $('msg');
+    if (bad) {
+      var ox = Math.max(0, -Math.min(g.ml, g.mr)), oy = Math.max(0, -Math.min(g.mt, g.mb));
+      b.className = 'badge err'; b.textContent = 'Não cabe na folha';
+      m.hidden = false; m.className = 'msg';
+      m.textContent = 'A grade ultrapassa a folha' + (ox > eps ? ' em ' + fmt(ox) + ' mm na largura' : '') +
+        (oy > eps ? (ox > eps ? ' e' : '') + ' em ' + fmt(oy) + ' mm na altura' : '') +
+        '. Reduza o tamanho, os espaços ou a quantidade, ou toque em "Maximizar tamanho".';
+    } else if (minM < 4) {
+      b.className = 'badge warn'; b.textContent = 'Margem pequena';
+      m.hidden = false; m.className = 'msg w';
+      m.textContent = 'Alguma margem está abaixo de 4 mm: a impressora pode cortar a borda da folha.';
+    } else {
+      b.className = 'badge ok'; b.textContent = 'Pronto para Impressão';
+      m.hidden = true;
+    }
+    s._bad = bad;
+    $('cutTip').textContent = 'Utilize uma tesoura de precisão ou estilete com base de corte' +
+      (s.shape === 'circle' && Math.abs(s.w - s.h) < 0.05 ? ' (ou um furador circular de ' + fmt(s.w) + 'mm)' : '') +
+      ' para recortar' + (s.marks ? ', seguindo as marcas de corte discretas impressas nas bordas da folha.' : '.');
+    updateImgInfo();
+    drawAllPreviews();
+    var out = {}; Object.keys(DEFAULTS).forEach(function (k) { out[k] = s[k]; });
+    lsSet(KEY, JSON.stringify(out));
+  }
+
+  // região da imagem original usada em cada cópia
+  function srcRect() {
+    var iw = img.naturalWidth, ih = img.naturalHeight;
+    if (s.lock || s.fit === 'stretch' || s.fit === 'contain') return { sx: 0, sy: 0, sw: iw, sh: ih };
+    var cr = s.w / s.h, ir = iw / ih, sw, sh;
+    if (ir > cr) { sh = ih; sw = ih * cr; } else { sw = iw; sh = iw / cr; }
+    return { sx: (iw - sw) / 2, sy: (ih - sh) / 2, sw: sw, sh: sh };
+  }
+  function updateImgInfo() {
+    var el = $('imgInfo');
+    if (!img) { el.textContent = 'Escolha uma imagem'; el.className = 'imginfo'; return; }
+    var q = srcRect(), dpi = Math.round(q.sw / (s.w / 25.4));
+    el.textContent = img.naturalWidth + '×' + img.naturalHeight + ' px · ~' + dpi + ' dpi na impressão' + (dpi < 200 ? ' (baixa resolução)' : '');
+    el.className = 'imginfo' + (dpi < 200 ? ' low' : '');
+  }
+
+  // ---------- eventos ----------
+  document.querySelectorAll('input[name=shape]').forEach(function (e) {
+    e.addEventListener('change', function () { s.shape = e.value; refresh(true); });
+  });
+  document.querySelectorAll('input[name=fit]').forEach(function (e) {
+    e.addEventListener('change', function () { s.fit = e.value; refresh(true); });
+  });
+  document.querySelectorAll('input[name=orient]').forEach(function (e) {
+    e.addEventListener('change', function () {
+      s.orient = e.value; fillMargins(); refresh(true);
+    });
+  });
+  function fillMargins() { if (!s.auto) { var g = geom(); s.ml = r1(Math.max(0, g.ml)); s.mt = r1(Math.max(0, g.mt)); } }
+  $('lock').addEventListener('change', function () { s.lock = this.checked; syncRatio('w'); refresh(true); });
+  $('auto').addEventListener('change', function () {
+    if (!this.checked) { var g = geom(); s.ml = r1(Math.max(0, g.ml)); s.mt = r1(Math.max(0, g.mt)); }
+    s.auto = this.checked; refresh(true);
+  });
+  $('marks').addEventListener('change', function () { s.marks = this.checked; refresh(); });
+  $('outline').addEventListener('change', function () { s.outline = this.checked; refresh(); });
+  $('btnMax').addEventListener('click', function () { scaleToFit(); refresh(true); toast('Tamanho: ' + fmt(s.w) + ' × ' + fmt(s.h) + ' mm'); });
+  $('btnFill').addEventListener('click', function () { fillPage(); refresh(true); toast('Grade: ' + s.cols + ' × ' + s.rows + ' = ' + (s.cols * s.rows) + ' por folha'); });
+  $('btnReset').addEventListener('click', function () {
+    Object.assign(s, DEFAULTS); syncRatio('w'); if (isBad()) scaleToFit(); refresh(true); toast('Configurações restauradas');
+  });
+
+  // ---------- imagem ----------
+  function setImage(el, name) {
+    img = el; imgName = name;
+    $('imgName').textContent = name || 'Imagem';
+    $('thumb').innerHTML = ''; var t = new Image(); t.src = el.src; t.alt = ''; $('thumb').appendChild(t);
+    $('btnImg').textContent = 'Alterar Imagem';
+    syncRatio('w');
+    if (isBad()) scaleToFit();
+    refresh(true);
+  }
+  $('btnImg').addEventListener('click', function () { $('file').click(); });
+  $('file').addEventListener('change', function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    var url = URL.createObjectURL(f), im = new Image();
+    im.onload = function () {
+      if (blobUrl) URL.revokeObjectURL(blobUrl);
+      blobUrl = url; setImage(im, f.name.replace(/\.[^.]+$/, ''));
+    };
+    im.onerror = function () { URL.revokeObjectURL(url); toast('Não foi possível abrir essa imagem. Use JPG, PNG ou WebP.'); };
+    im.src = url; this.value = '';
+  });
+
+  // ---------- layout ----------
+  function layoutList(page) {
+    var g = geom(), cells = [], ps = perSheet();
+    var count = Math.max(0, Math.min(ps, s.copies - (page || 0) * ps));
+    for (var i = 0; i < count; i++)
+      cells.push({ x: g.ml + (i % s.cols) * (s.w + s.gh), y: g.mt + Math.floor(i / s.cols) * (s.h + s.gv) });
+    return { g: g, cells: cells, count: count };
+  }
+  function markSegments(g, count) {
+    var seg = [], L1 = 1.0, L2 = 3.5, i, xs = [], ys = [];
+    var cu = Math.min(s.cols, count), ru = Math.ceil(count / s.cols);
+    for (i = 0; i < cu; i++) {
+      var x0 = g.ml + i * (s.w + s.gh);
+      if (s.shape === 'circle') xs.push(x0 + s.w / 2); else { xs.push(x0); xs.push(x0 + s.w); }
+    }
+    for (i = 0; i < ru; i++) {
+      var y0 = g.mt + i * (s.h + s.gv);
+      if (s.shape === 'circle') ys.push(y0 + s.h / 2); else { ys.push(y0); ys.push(y0 + s.h); }
+    }
+    var top = g.mt, bot = g.mt + ru * s.h + (ru - 1) * s.gv, left = g.ml, right = g.ml + cu * s.w + (cu - 1) * s.gh;
+    xs.forEach(function (x) {
+      if (top - L2 >= 1) seg.push([x, top - L2, x, top - L1]);
+      if (bot + L2 <= g.H - 1) seg.push([x, bot + L1, x, bot + L2]);
+    });
+    ys.forEach(function (y) {
+      if (left - L2 >= 1) seg.push([left - L2, y, left - L1, y]);
+      if (right + L2 <= g.W - 1) seg.push([right + L1, y, right + L2, y]);
+    });
+    return seg;
+  }
+
+  // caminho da forma no canvas (x,y,w,h em px)
+  function shapePath(ctx, x, y, w, h, rad) {
+    ctx.beginPath();
+    if (s.shape === 'circle') { ctx.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2); }
+    else if (rad > 0) {
+      ctx.moveTo(x + rad, y); ctx.lineTo(x + w - rad, y); ctx.arcTo(x + w, y, x + w, y + rad, rad);
+      ctx.lineTo(x + w, y + h - rad); ctx.arcTo(x + w, y + h, x + w - rad, y + h, rad);
+      ctx.lineTo(x + rad, y + h); ctx.arcTo(x, y + h, x, y + h - rad, rad);
+      ctx.lineTo(x, y + rad); ctx.arcTo(x, y, x + rad, y, rad); ctx.closePath();
+    } else ctx.rect(x, y, w, h);
+  }
+  // desenha a imagem dentro de (x,y,w,h) conforme o ajuste
+  function drawFit(ctx, x, y, w, h) {
+    ctx.fillStyle = '#fff'; ctx.fillRect(x, y, w, h);
+    if (!img) { ctx.fillStyle = '#e2e8f0'; ctx.fillRect(x, y, w, h); return; }
+    var iw = img.naturalWidth, ih = img.naturalHeight;
+    if (!s.lock && s.fit === 'contain') {
+      var f = Math.min(w / iw, h / ih), dw = iw * f, dh = ih * f;
+      ctx.drawImage(img, 0, 0, iw, ih, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+    } else {
+      var q = srcRect(); ctx.drawImage(img, q.sx, q.sy, q.sw, q.sh, x, y, w, h);
+    }
+  }
+
+  function drawPage(cv, cssW, page) {
+    var L = layoutList(page), g = L.g;
+    var cssH = cssW * g.H / g.W, dpr = Math.min(3, window.devicePixelRatio || 1);
+    cv.width = Math.round(cssW * dpr); cv.height = Math.round(cssH * dpr);
+    cv.style.width = cssW + 'px'; cv.style.height = cssH + 'px';
+    var ctx = cv.getContext('2d'), k = cv.width / g.W;
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    var rad = radius() * k;
+    L.cells.forEach(function (c) {
+      var x = c.x * k, y = c.y * k, w = s.w * k, h = s.h * k;
+      ctx.save(); shapePath(ctx, x, y, w, h, rad); ctx.clip(); drawFit(ctx, x, y, w, h); ctx.restore();
+      if (s.outline) { ctx.strokeStyle = '#aaa'; ctx.lineWidth = Math.max(0.5, 0.1 * k); shapePath(ctx, x, y, w, h, rad); ctx.stroke(); }
+    });
+    if (s.marks) {
+      ctx.strokeStyle = '#777'; ctx.lineWidth = Math.max(0.6, 0.15 * k); ctx.beginPath();
+      markSegments(g, L.count).forEach(function (m) { ctx.moveTo(m[0] * k, m[1] * k); ctx.lineTo(m[2] * k, m[3] * k); });
+      ctx.stroke();
+    }
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1; ctx.strokeRect(0.5, 0.5, cv.width - 1, cv.height - 1);
+    return L;
+  }
+  function pvWidth(maxW, maxH) {
+    var g = geom();
+    return Math.max(80, Math.min(maxW, maxH * g.W / g.H));
+  }
+  var pvRaf = 0;
+  function drawAllPreviews() {
+    cancelAnimationFrame(pvRaf);
+    pvRaf = requestAnimationFrame(function () {
+      var nS = sheetsN(), g = geom();
+      var box = document.querySelector('.wrap').clientWidth - 60;
+      var L = drawPage($('pvi'), pvWidth(Math.min(360, box), 380), pvPage);
+      $('pvInfo').textContent = 'Folha ' + (pvPage + 1) + ' de ' + nS + ' · ' + L.count + ' cópias · ' + (g.W === 210 ? 'A4 retrato' : 'A4 paisagem');
+      $('pvPrev').disabled = pvPage <= 0; $('pvNext').disabled = pvPage >= nS - 1;
+      if (!$('pvm').hidden) drawPage($('pvm'), pvWidth(88, 120), pvPage);
+      if (!$('mPrev').hidden) {
+        var L2 = drawPage($('pv'), Math.max(180, pvWidth(Math.min(380, window.innerWidth - 90), window.innerHeight * 0.55)), pvPage);
+        $('pvSub').textContent = (g.W === 210 ? 'A4 retrato' : 'A4 paisagem') + ' · ' + fmt(s.w) + '×' + fmt(s.h) + ' mm';
+        $('pvCap').textContent = 'Folha ' + (pvPage + 1) + ' de ' + nS + ' · ' + L2.count + ' cópias nesta folha · ' + s.copies + ' no total';
+      }
+    });
+  }
+  function drawPreview() { drawAllPreviews(); }
+  $('pvPrev').addEventListener('click', function () { pvPage = Math.max(0, pvPage - 1); drawAllPreviews(); });
+  $('pvNext').addEventListener('click', function () { pvPage = Math.min(sheetsN() - 1, pvPage + 1); drawAllPreviews(); });
+  $('pvBig').addEventListener('click', function () { openModal('mPrev'); });
+  $('pvm').addEventListener('click', function () { openModal('mPrev'); });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (en) {
+      var vis = en[0].isIntersecting;
+      $('pvm').hidden = vis; if (!vis) drawAllPreviews();
+    }, { threshold: 0.05 }).observe($('pvcard'));
+  }
+
+  // ---------- PDF ----------
+  function makeTile() {
+    var q = srcRect();
+    var want = Math.ceil(s.w / 25.4 * 1200);             // até 1200 dpi
+    var pw = Math.max(64, Math.min(Math.round(q.sw), want));
+    var ph = Math.max(64, Math.round(pw * s.h / s.w));
+    var cv = document.createElement('canvas'); cv.width = pw; cv.height = ph;
+    var ctx = cv.getContext('2d');
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    var masked = s.shape !== 'rect' && (s.shape === 'circle' || radius() > 0);
+    if (masked) { shapePath(ctx, 0, 0, pw, ph, radius() * pw / s.w); ctx.clip(); }
+    drawFit(ctx, 0, 0, pw, ph);
+    return masked ? { data: cv.toDataURL('image/png'), fmt: 'PNG' } : { data: cv.toDataURL('image/jpeg', 0.98), fmt: 'JPEG' };
+  }
+  function nap() { return new Promise(function (r) { setTimeout(r, 20); }); }
+
+  async function buildPdf() {
+    var lib = window.jspdf && window.jspdf.jsPDF;
+    if (!lib) throw new Error('A biblioteca de PDF não carregou. Conecte-se à internet uma vez e abra o app de novo.');
+    var g = geom(), orient = s.orient === 'p' ? 'portrait' : 'landscape';
+    var doc = new lib({ orientation: orient, unit: 'mm', format: 'a4', compress: true });
+    var tile = makeTile(), rad = radius();
+    await nap();
+    for (var p = 0; p < sheetsN(); p++) {
+      var L = layoutList(p);
+      if (p > 0) doc.addPage('a4', orient);
+      L.cells.forEach(function (c) { doc.addImage(tile.data, tile.fmt, c.x, c.y, s.w, s.h, 'tile', 'FAST'); });
+      if (s.outline) {
+        doc.setDrawColor(170); doc.setLineWidth(0.1);
+        L.cells.forEach(function (c) {
+          if (s.shape === 'circle') doc.ellipse(c.x + s.w / 2, c.y + s.h / 2, s.w / 2, s.h / 2, 'S');
+          else if (rad > 0) doc.roundedRect(c.x, c.y, s.w, s.h, rad, rad, 'S');
+          else doc.rect(c.x, c.y, s.w, s.h, 'S');
+        });
+      }
+      if (s.marks) {
+        doc.setDrawColor(120); doc.setLineWidth(0.15);
+        markSegments(g, L.count).forEach(function (m) { doc.line(m[0], m[1], m[2], m[3]); });
+      }
+      if (p % 3 === 2) await nap();
+    }
+    doc.setProperties({ title: 'Folha A4 - ' + (imgName || 'imagem') });
+    return doc;
+  }
+
+  var busy = false;
+  $('btnDl').addEventListener('click', async function () {
+    if (busy) return;
+    if (!img) return toast('Escolha uma imagem primeiro.');
+    if (s._bad) return toast('A grade não cabe na folha. Ajuste o tamanho ou toque em "Maximizar tamanho".');
+    busy = true; var btn = this;
+    btn.disabled = true; $('dlTxt').textContent = 'Gerando PDF...';
+    try {
+      var doc = await buildPdf();
+      var nm = (imgName || 'imagem').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w\-]+/g, '_');
+      doc.save('Folha_A4_' + nm + '_' + s.cols + 'x' + s.rows + '.pdf');
+      var n = (parseInt(lsGet('folhaA4.dl') || '0', 10) || 0) + 1; lsSet('folhaA4.dl', String(n));
+      if (lsGet('folhaA4.noTips') !== '1' && (n === 1 || n % 3 === 0)) setTimeout(function () { openModal('mTips'); }, 700);
+      else toast('PDF gerado! Imprima em 100% (Tamanho Real).');
+    } catch (e) {
+      toast('Erro ao gerar o PDF: ' + (e && e.message ? e.message : e));
+    } finally { busy = false; btn.disabled = false; refresh(); }
+  });
+
+  // ---------- modais ----------
+  function openModal(id) {
+    $(id).hidden = false;
+    if (id === 'mPrev') drawPreview();
+    if (id === 'mTips') $('noTips').checked = lsGet('folhaA4.noTips') === '1';
+  }
+  function closeModal(m) { m.hidden = true; if (m.id === 'mTips') lsSet('folhaA4.noTips', $('noTips').checked ? '1' : '0'); }
+  $('btnPrev').addEventListener('click', function () { openModal('mPrev'); });
+  $('btnTips').addEventListener('click', function () { openModal('mTips'); });
+  document.querySelectorAll('.modal').forEach(function (m) {
+    m.addEventListener('click', function (e) { if (e.target === m || e.target.hasAttribute('data-close')) closeModal(m); });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') document.querySelectorAll('.modal').forEach(function (m) { if (!m.hidden) closeModal(m); });
+  });
+  window.addEventListener('resize', drawAllPreviews);
+
+  var toastTimer;
+  function toast(txt, action) {
+    $('toastTxt').textContent = txt;
+    var b = $('toastBtn'); b.hidden = !action; b.onclick = action || null;
+    $('toast').hidden = false; clearTimeout(toastTimer);
+    if (!action) toastTimer = setTimeout(function () { $('toast').hidden = true; }, 3500);
+  }
+
+  refresh(true);
+
+  if ('serviceWorker' in navigator) {
+    var hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadController) { hadController = true; return; }
+      toast('Nova versão do app disponível.', function () { location.reload(); });
+    });
+    window.addEventListener('load', function () { navigator.serviceWorker.register('./service-worker.js').catch(function () {}); });
+  }
+})();
+</script>
+</body>
+</html>
